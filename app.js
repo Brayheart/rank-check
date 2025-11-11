@@ -9,7 +9,6 @@ const state = {
 
 document.addEventListener("DOMContentLoaded", () => {
   const fileInput = document.getElementById("csvFile");
-  const domainInput = document.getElementById("domainInput");
   const locationInput = document.getElementById("locationInput");
   const processBtn = document.getElementById("processCsv");
   const summaryCard = document.getElementById("statusCard");
@@ -35,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     state.threshold = normalizeThreshold(thresholdInput.value);
     evaluateRows();
     renderTable(tableCard, tableBody);
-    updateSummary(summaryCard, summaryText, domainInput.value.trim());
+    updateSummary(summaryCard, summaryText);
   });
 
   needsOnlyToggle.addEventListener("change", () => {
@@ -55,10 +54,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const jsonContent = JSON.stringify(state.rows, null, 2);
       downloadBlob(jsonContent, "serp_review_links.json", "application/json");
     }
-  });
-
-  domainInput.addEventListener("input", () => {
-    updateSummary(summaryCard, summaryText, domainInput.value.trim());
   });
 
   locationInput.addEventListener("change", () => {
@@ -93,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
           tableCard.hidden = !state.rows.length;
           downloadCsvBtn.disabled = !state.rows.length;
           downloadJsonBtn.disabled = !state.rows.length;
-          updateSummary(summaryCard, summaryText, domainInput.value.trim());
+          updateSummary(summaryCard, summaryText);
           setStatus(statusMessage, state.rows.length
             ? `Loaded ${state.rows.length} queries from ${file.name}. Marking avg position ≤ ${state.threshold} as already ranking.`
             : "No rows found in the CSV.");
@@ -138,7 +133,7 @@ function renderTable(tableCard, tableBody) {
   tableBody.innerHTML = rowsHtml || `<tr><td colspan="8">No rows match this filter.</td></tr>`;
 }
 
-function updateSummary(summaryCard, summaryText, domain) {
+function updateSummary(summaryCard, summaryText) {
   if (!state.rows.length) {
     summaryCard.hidden = true;
     summaryText.textContent = "Upload a CSV to begin.";
@@ -149,8 +144,7 @@ function updateSummary(summaryCard, summaryText, domain) {
   const fileNote = state.lastFileName ? `${state.lastFileName}: ` : "";
   const hits = state.rows.filter((row) => row.status === "Likely ranking").length;
   const misses = total - hits;
-  const domainNote = domain ? `Confirm "${domain}" appears in the highlighted SERPs.` : "Confirm your client domain appears in the highlighted SERPs.";
-  summaryText.textContent = `${fileNote}${total} queries loaded. ${hits} look already ranked (avg position ≤ ${state.threshold}). ${misses} still need a manual check. ${domainNote}`;
+  summaryText.textContent = `${fileNote}${total} queries loaded. ${hits} look already ranked (avg position ≤ ${state.threshold}). ${misses} still need a manual check. Use the Google links to confirm rankings for your client site.`;
 }
 
 function validateHeaders(headers) {

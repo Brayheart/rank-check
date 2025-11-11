@@ -16,7 +16,6 @@ A single-page web app that lets non-technical teammates upload the Google Search
 3. Share that URL with the review team. They can now:
    - Open the link in any modern browser
    - Upload the latest `*-Queries.csv`
-   - Enter the client domain
    - (Optional) add a location hint to match the client’s market
    - Adjust the “Top result threshold” if they only care about top 3 / top 5, etc.
    - Toggle “Show only queries that still need manual review” and work down the short list
